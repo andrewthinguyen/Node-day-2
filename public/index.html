@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Node Day 2 API Console</title>
+    <style>
+      :root {
+        --bg: #f7f9fb;
+        --card: #ffffff;
+        --text: #0f172a;
+        --muted: #566072;
+        --border: #e2e8f0;
+        --accent: #2563eb;
+        --accent-strong: #1d4ed8;
+        --success: #10b981;
+        --danger: #ef4444;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+        background: radial-gradient(circle at 20% 20%, #e0ebff 0, transparent 35%),
+          radial-gradient(circle at 80% 0%, #ffe6f0 0, transparent 28%),
+          var(--bg);
+        color: var(--text);
+      }
+
+      header {
+        padding: 32px 20px 16px;
+        text-align: center;
+      }
+
+      h1 {
+        margin: 0 0 12px;
+        font-size: 28px;
+        letter-spacing: -0.01em;
+      }
+
+      p.lead {
+        margin: 0;
+        color: var(--muted);
+      }
+
+      main {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 0 20px 48px;
+        display: flex;
+        flex-direction: column;
+        gap: 32px;
+      }
+
+      section {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 10px 35px rgba(15, 23, 42, 0.08);
+      }
+
+      section h2 {
+        margin: 0 0 12px;
+        font-size: 20px;
+      }
+
+      .muted {
+        color: var(--muted);
+        margin-bottom: 16px;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 16px;
+      }
+
+      .card {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px;
+        background: #fbfdff;
+      }
+
+      .card h3 {
+        margin: 0 0 8px;
+        font-size: 16px;
+      }
+
+      form {
+        display: grid;
+        gap: 8px;
+      }
+
+      label {
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      input,
+      textarea,
+      button {
+        font: inherit;
+      }
+
+      input,
+      textarea {
+        width: 100%;
+        padding: 10px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: #fff;
+      }
+
+      textarea {
+        min-height: 70px;
+        resize: vertical;
+      }
+
+      button {
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: none;
+        cursor: pointer;
+        color: #fff;
+        background: var(--accent);
+        transition: background 0.15s ease, transform 0.15s ease;
+      }
+
+      button:hover {
+        background: var(--accent-strong);
+        transform: translateY(-1px);
+      }
+
+      button.danger {
+        background: var(--danger);
+      }
+
+      button.secondary {
+        background: #0ea5e9;
+      }
+
+      .actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      pre {
+        background: #0f172a;
+        color: #e2e8f0;
+        border-radius: 12px;
+        padding: 14px;
+        margin: 0;
+        overflow-x: auto;
+        font-size: 13px;
+        min-height: 140px;
+      }
+
+      .status {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 8px;
+      }
+
+      .pill {
+        padding: 4px 8px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: #eef2ff;
+        color: #4338ca;
+        font-weight: 600;
+        font-size: 12px;
+      }
+
+      @media (max-width: 720px) {
+        header {
+          padding: 24px 16px 8px;
+        }
+        main {
+          padding: 0 16px 32px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Node Day 2 API Console</h1>
+      <p class="lead">
+        Gọi nhanh các API posts và comments từ dự án node-day-2 ở cùng host.
+      </p>
+    </header>
+    <main>
+      <section>
+        <h2>Posts</h2>
+        <p class="muted">Thao tác với /api/posts</p>
+        <div class="grid">
+          <div class="card">
+            <h3>Danh sách</h3>
+            <div class="actions">
+              <button id="btn-posts-list" type="button">GET /api/posts</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Lấy theo ID</h3>
+            <form id="form-post-get">
+              <label for="postId">Post ID</label>
+              <input id="postId" name="id" type="number" min="1" required />
+              <button type="submit">GET /api/posts/:id</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Tạo mới</h3>
+            <form id="form-post-create">
+              <label for="postTitle">Tiêu đề</label>
+              <input id="postTitle" name="title" required />
+              <label for="postContent">Nội dung</label>
+              <textarea id="postContent" name="content" required></textarea>
+              <button type="submit" class="secondary">POST /api/posts</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Cập nhật</h3>
+            <form id="form-post-update">
+              <label for="postUpdateId">Post ID</label>
+              <input id="postUpdateId" name="id" type="number" min="1" required />
+              <label for="postUpdateTitle">Tiêu đề mới</label>
+              <input id="postUpdateTitle" name="title" required />
+              <label for="postUpdateContent">Nội dung mới</label>
+              <textarea id="postUpdateContent" name="content" required></textarea>
+              <button type="submit">PUT /api/posts/:id</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Xóa</h3>
+            <form id="form-post-delete">
+              <label for="postDeleteId">Post ID</label>
+              <input
+                id="postDeleteId"
+                name="id"
+                type="number"
+                min="1"
+                required
+              />
+              <button type="submit" class="danger">DELETE /api/posts/:id</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Comments</h2>
+        <p class="muted">Thao tác với /api/comments</p>
+        <div class="grid">
+          <div class="card">
+            <h3>Danh sách</h3>
+            <div class="actions">
+              <button id="btn-comments-list" type="button">
+                GET /api/comments
+              </button>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Lấy theo ID</h3>
+            <form id="form-comment-get">
+              <label for="commentId">Comment ID</label>
+              <input
+                id="commentId"
+                name="id"
+                type="number"
+                min="1"
+                required
+              />
+              <button type="submit">GET /api/comments/:id</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Tạo mới</h3>
+            <form id="form-comment-create">
+              <label for="commentPostId">Post ID</label>
+              <input
+                id="commentPostId"
+                name="postId"
+                type="number"
+                min="1"
+                required
+              />
+              <label for="commentContent">Nội dung</label>
+              <textarea id="commentContent" name="content" required></textarea>
+              <button type="submit" class="secondary">POST /api/comments</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Cập nhật</h3>
+            <form id="form-comment-update">
+              <label for="commentUpdateId">Comment ID</label>
+              <input
+                id="commentUpdateId"
+                name="id"
+                type="number"
+                min="1"
+                required
+              />
+              <label for="commentUpdateContent">Nội dung mới</label>
+              <textarea
+                id="commentUpdateContent"
+                name="content"
+                required
+              ></textarea>
+              <button type="submit">PUT /api/comments/:id</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Xóa</h3>
+            <form id="form-comment-delete">
+              <label for="commentDeleteId">Comment ID</label>
+              <input
+                id="commentDeleteId"
+                name="id"
+                type="number"
+                min="1"
+                required
+              />
+              <button type="submit" class="danger">DELETE /api/comments/:id</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Kết quả</h2>
+        <div class="status">
+          <span class="pill" id="statusCode">Chưa gọi</span>
+          <span id="statusText">Nhấn nút hoặc gửi form để thử API.</span>
+        </div>
+        <pre id="output">{ }</pre>
+      </section>
+    </main>
+
+    <script>
+      const output = document.getElementById("output");
+      const statusCode = document.getElementById("statusCode");
+      const statusText = document.getElementById("statusText");
+
+      async function callApi(method, url, body) {
+        statusText.textContent = "Đang gọi " + method + " " + url + "...";
+        statusCode.textContent = "...";
+        const options = { method, headers: {} };
+
+        if (body) {
+          options.headers["Content-Type"] = "application/json";
+          options.body = JSON.stringify(body);
+        }
+
+        try {
+          const res = await fetch(url, options);
+          let payload;
+
+          try {
+            payload = await res.json();
+          } catch (err) {
+            payload = await res.text();
+          }
+
+          statusCode.textContent = res.status;
+          statusCode.style.background = res.ok ? "#ecfdf3" : "#fef2f2";
+          statusCode.style.color = res.ok ? "#166534" : "#b91c1c";
+          statusCode.style.borderColor = res.ok ? "#bbf7d0" : "#fecdd3";
+          statusText.textContent = res.ok
+            ? "Gọi API thành công"
+            : "Có lỗi khi gọi API";
+
+          output.textContent = JSON.stringify(
+            { status: res.status, data: payload },
+            null,
+            2
+          );
+        } catch (error) {
+          statusCode.textContent = "ERR";
+          statusCode.style.background = "#fef2f2";
+          statusCode.style.color = "#b91c1c";
+          statusCode.style.borderColor = "#fecdd3";
+          statusText.textContent = "Lỗi kết nối tới API";
+          output.textContent = JSON.stringify(
+            { error: error.message },
+            null,
+            2
+          );
+        }
+      }
+
+      document
+        .getElementById("btn-posts-list")
+        .addEventListener("click", () => callApi("GET", "/api/posts"));
+
+      document
+        .getElementById("form-post-get")
+        .addEventListener("submit", (e) => {
+          e.preventDefault();
+          const id = e.target.id.value;
+          callApi("GET", `/api/posts/${id}`);
+        });
+
+      document
+        .getElementById("form-post-create")
+        .addEventListener("submit", (e) => {
+          e.preventDefault();
+          const title = e.target.title.value.trim();
+          const content = e.target.content.value.trim();
+          if (!title || !content) return;
+          callApi("POST", "/api/posts", { title, content });
+          e.target.reset();
+        });
+
+      document
+        .getElementById("form-post-update")
+        .addEventListener("submit", (e) => {
+          e.preventDefault();
+          const id = e.target.id.value;
+          const title = e.target.title.value.trim();
+          const content = e.target.content.value.trim();
+          callApi("PUT", `/api/posts/${id}`, { title, content });
+        });
+
+      document
+        .getElementById("form-post-delete")
+        .addEventListener("submit", (e) => {
+          e.preventDefault();
+          const id = e.target.id.value;
+          callApi("DELETE", `/api/posts/${id}`);
+        });
+
+      document
+        .getElementById("btn-comments-list")
+        .addEventListener("click", () => callApi("GET", "/api/comments"));
+
+      document
+        .getElementById("form-comment-get")
+        .addEventListener("submit", (e) => {
+          e.preventDefault();
+          const id = e.target.id.value;
+          callApi("GET", `/api/comments/${id}`);
+        });
+
+      document
+        .getElementById("form-comment-create")
+        .addEventListener("submit", (e) => {
+          e.preventDefault();
+          const postId = e.target.postId.value;
+          const content = e.target.content.value.trim();
+          if (!content) return;
+          callApi("POST", "/api/comments", { postId, content });
+          e.target.reset();
+        });
+
+      document
+        .getElementById("form-comment-update")
+        .addEventListener("submit", (e) => {
+          e.preventDefault();
+          const id = e.target.id.value;
+          const content = e.target.content.value.trim();
+          callApi("PUT", `/api/comments/${id}`, { content });
+        });
+
+      document
+        .getElementById("form-comment-delete")
+        .addEventListener("submit", (e) => {
+          e.preventDefault();
+          const id = e.target.id.value;
+          callApi("DELETE", `/api/comments/${id}`);
+        });
+    </script>
+  </body>
+</html>
